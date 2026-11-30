@@ -15,10 +15,12 @@
 
 from __future__ import annotations
 
+from enum import Enum
 from typing import Final
 
 from datacustomcode.io.writer.base import MERGE_RECORD_TYPE_COLUMN, MergeRecordType
 
+CHANGE_TYPE: Final = "_change_type"
 COMMIT_VERSION: Final = "_commit_version"
 COMMIT_TIMESTAMP: Final = "_commit_timestamp"
 MERGE_RECORD_TYPE: Final = MERGE_RECORD_TYPE_COLUMN
@@ -27,7 +29,19 @@ SOURCE_RECORD_KEY: Final = "_source_record_key"
 
 CDF_METADATA_COLUMNS: Final = (COMMIT_VERSION, COMMIT_TIMESTAMP, MERGE_RECORD_TYPE)
 
+
+class ChangeType(str, Enum):
+    """Values of the _change_type column."""
+
+    INSERT = "insert"
+    UPDATE_PREIMAGE = "update_preimage"
+    UPDATE_POSTIMAGE = "update_postimage"
+    DELETE = "delete"
+
+
 __all__ = [
+    "CHANGE_TYPE",
+    "ChangeType",
     "COMMIT_VERSION",
     "COMMIT_TIMESTAMP",
     "MERGE_RECORD_TYPE",

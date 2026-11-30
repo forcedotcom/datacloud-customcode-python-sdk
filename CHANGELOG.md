@@ -23,6 +23,7 @@
 ### Added
 
 - **`datacustomcode.io.dedup_order`** – `SOURCE_RECORD_BY_LATEST_COMMIT_VERSION`, `SOURCE_RECORD_UPSERT_OVER_DELETE` and `SOURCE_RECORD_STANDARD` entries to start a `dedup_order` from.
+- **`datacustomcode.io.cdf`** – `CHANGE_TYPE` column constant and `ChangeType` enum (`INSERT`, `UPDATE_PREIMAGE`, `UPDATE_POSTIMAGE`, `DELETE`).
 
 ## 7.1.0
 
