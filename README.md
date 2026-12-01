@@ -449,3 +449,4 @@ If you're using OAuth Tokens authentication, the initial configure will retrieve
 
 - [Troubleshooting](./docs/troubleshooting.md)
 - [Contributing](./CONTRIBUTING.md)
+- [Streaming CDF](./docs/streaming_cdf.md)
