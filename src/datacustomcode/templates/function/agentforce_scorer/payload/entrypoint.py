@@ -30,14 +30,17 @@ def function(
         f"{len(session.runs)} runs, {len(messages)} messages"
     )
 
-    # Replace with your scoring logic
-    user_turns = sum(1 for message in messages if message.actorRole == "user")
+    # Replace with your scoring logic. Core sends roles upper-case ("USER").
+    user_turns = sum(
+        1 for message in messages if message.actorRole.casefold() == "user"
+    )
     return AgentforceScorerV1Response(
         outputs=[
             AgentforceScorerV1Output(
                 label="user_turns",
                 value=str(user_turns),
                 isPassed=user_turns > 0,
+                explanation=f"{user_turns} user message(s) in the session",
             )
         ]
     )

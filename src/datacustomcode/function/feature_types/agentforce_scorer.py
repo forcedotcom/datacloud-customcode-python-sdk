@@ -186,6 +186,14 @@ class AgentforceScorerV1Output(BaseModel):
     isPassed: Optional[bool] = Field(
         default=None, description="Whether the session passed this check"
     )
+    explanation: Optional[str] = Field(
+        default=None,
+        description=(
+            "Reason for this result. Overrides the response-level explanation."
+        ),
+        examples=["The customer confirmed the order status was resolved."],
+        max_length=CUSTOM_TEXT_MAX_LENGTH,
+    )
     model_config = ConfigDict(extra="ignore")
 
 
@@ -203,5 +211,13 @@ class AgentforceScorerV1Response(BaseModel):
 
     outputs: List[AgentforceScorerV1Output] = Field(
         default_factory=list, description="Scorer results"
+    )
+    explanation: Optional[str] = Field(
+        default=None,
+        description=(
+            "Fallback reason for results that have no explanation of their own."
+        ),
+        examples=["Scored on user turns in the session."],
+        max_length=CUSTOM_TEXT_MAX_LENGTH,
     )
     model_config = ConfigDict(extra="ignore")

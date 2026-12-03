@@ -117,9 +117,33 @@ def test_response_serializes_outputs():
         outputs=[{"label": "resolution", "value": "resolved", "isPassed": True}]
     )
     assert response.model_dump() == {
-        "outputs": [{"label": "resolution", "value": "resolved", "isPassed": True}]
+        "outputs": [
+            {
+                "label": "resolution",
+                "value": "resolved",
+                "isPassed": True,
+                "explanation": None,
+            }
+        ],
+        "explanation": None,
     }
-    assert AgentforceScorerV1Response().model_dump() == {"outputs": []}
+    assert AgentforceScorerV1Response().model_dump() == {
+        "outputs": [],
+        "explanation": None,
+    }
+
+
+def test_response_explanation_per_output_and_fallback():
+    response = AgentforceScorerV1Response(
+        outputs=[
+            {"label": "resolution", "explanation": "Customer confirmed the fix."},
+            {"label": "tone"},
+        ],
+        explanation="Scored on the full transcript.",
+    )
+    assert response.outputs[0].explanation == "Customer confirmed the fix."
+    assert response.outputs[1].explanation is None
+    assert response.explanation == "Scored on the full transcript."
 
 
 def test_init_scaffolds_agentforce_scorer_template():
