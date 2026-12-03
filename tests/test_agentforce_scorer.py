@@ -15,6 +15,7 @@
 
 """Tests for the AgentforceScorer function feature."""
 
+import copy
 import json
 import os
 from unittest.mock import patch
@@ -246,3 +247,30 @@ def test_deploy_keeps_chunking_on_legacy_field(
         metadata = mock_deploy_full.call_args[0][1]
         assert metadata.functionInvokeOptions == ["UnstructuredChunking"]
         assert metadata.invokeOptions is None
+
+
+def test_request_custom_text_fields_uncapped():
+    # Core's customTextType has no character limit, so long sessions must parse
+    from datacustomcode.function.feature_types.agentforce_scorer import (
+        CUSTOM_TEXT_MAX_LENGTH,
+    )
+
+    big = "x" * (CUSTOM_TEXT_MAX_LENGTH + 1)
+    payload = copy.deepcopy(SAMPLE_REQUEST)
+    run = payload["python_scorer_input"]["runs"][0]
+    run["messages"][0]["message"] = big
+    run["agentLoop"]["steps"][0]["output"] = big
+    request = AgentforceScorerV1Request(**payload)
+    assert request.python_scorer_input.runs[0].messages[0].message == big
+
+
+def test_response_explanation_capped():
+    from pydantic import ValidationError
+    import pytest
+
+    from datacustomcode.function.feature_types.agentforce_scorer import (
+        CUSTOM_TEXT_MAX_LENGTH,
+    )
+
+    with pytest.raises(ValidationError):
+        AgentforceScorerV1Response(explanation="x" * (CUSTOM_TEXT_MAX_LENGTH + 1))
