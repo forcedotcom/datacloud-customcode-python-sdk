@@ -34,7 +34,8 @@ from pydantic import (
     Field,
 )
 
-# Max length of Core "customText" fields
+# Cap on scorer explanations. Request-side customText fields are uncapped:
+# Core's agentforce_session_tracing customTextType has no character limit.
 CUSTOM_TEXT_MAX_LENGTH = 100_000
 
 
@@ -44,7 +45,7 @@ class AgentforceScorerV1SessionState(BaseModel):
     sessionId: str = Field(description="Agentforce session id")
     startTimestamp: str = Field(
         description="Session start (ISO-8601 datetime)",
-        examples=["2026-01-01T10:00:00Z"],
+        examples=["2026-01-01T10:00:00.000+0000"],
     )
     channel: str = Field(description="Channel of the session", examples=["Messaging"])
     messagingSessionId: Optional[str] = Field(
@@ -80,10 +81,10 @@ class AgentforceScorerV1Metrics(BaseModel):
 class AgentforceScorerV1Message(BaseModel):
     """Single message exchanged in a run"""
 
-    message: str = Field(description="Message text", max_length=CUSTOM_TEXT_MAX_LENGTH)
+    message: str = Field(description="Message text")
     timestamp: str = Field(
         description="Message time (ISO-8601 datetime)",
-        examples=["2026-01-01T10:00:05Z"],
+        examples=["2026-01-01T10:00:05.000+0000"],
     )
     actorRole: str = Field(description="Role of the sender", examples=["user"])
     actorId: str = Field(description="Id of the sender")
@@ -102,24 +103,16 @@ class AgentforceScorerV1Step(BaseModel):
     name: str = Field(description="Step name")
     startTimestamp: str = Field(
         description="Step start (ISO-8601 datetime)",
-        examples=["2026-01-01T10:00:06Z"],
+        examples=["2026-01-01T10:00:06.000+0000"],
     )
     endTimestamp: str = Field(
         description="Step end (ISO-8601 datetime)",
-        examples=["2026-01-01T10:00:07Z"],
+        examples=["2026-01-01T10:00:07.000+0000"],
     )
     durationMs: int = Field(description="Step duration in milliseconds")
-    input: Optional[str] = Field(
-        default=None, description="Step input", max_length=CUSTOM_TEXT_MAX_LENGTH
-    )
-    output: Optional[str] = Field(
-        default=None, description="Step output", max_length=CUSTOM_TEXT_MAX_LENGTH
-    )
-    attributes: Optional[str] = Field(
-        default=None,
-        description="Step attributes",
-        max_length=CUSTOM_TEXT_MAX_LENGTH,
-    )
+    input: Optional[str] = Field(default=None, description="Step input")
+    output: Optional[str] = Field(default=None, description="Step output")
+    attributes: Optional[str] = Field(default=None, description="Step attributes")
     model_config = ConfigDict(extra="ignore")
 
 
@@ -139,11 +132,11 @@ class AgentforceScorerV1Run(BaseModel):
     topicName: str = Field(description="Topic handled by this run")
     startTimestamp: str = Field(
         description="Run start (ISO-8601 datetime)",
-        examples=["2026-01-01T10:00:00Z"],
+        examples=["2026-01-01T10:00:00.000+0000"],
     )
     endTimestamp: str = Field(
         description="Run end (ISO-8601 datetime)",
-        examples=["2026-01-01T10:01:00Z"],
+        examples=["2026-01-01T10:01:00.000+0000"],
     )
     durationMs: int = Field(description="Run duration in milliseconds")
     messages: List[AgentforceScorerV1Message] = Field(
