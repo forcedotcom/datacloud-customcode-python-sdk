@@ -37,7 +37,18 @@ pip install salesforce-data-customcode
 sf data-code-extension script init -p my_package
 ```
 
-To create a package of type function, use `sf data-code-extension function init`
+To create a package of type function, use `sf data-code-extension function init`. Pick the feature the function serves with `-u` (`--use-in-feature`); the default is `SearchIndexChunking`. Each feature has its own template and its own Request/Response types, and the function signature must use that pair:
+
+| Feature | Request / Response types | Module |
+| --- | --- | --- |
+| `SearchIndexChunking` | `SearchIndexChunkingV1Request` / `SearchIndexChunkingV1Response` | `datacustomcode.function.feature_types.chunking` |
+| `AgentforceScorer` | `AgentforceScorerV1Request` / `AgentforceScorerV1Response` | `datacustomcode.function.feature_types.agentforce_scorer` |
+
+```zsh
+sf data-code-extension function init -p my_scorer -u AgentforceScorer
+```
+
+`AgentforceScorer` needs a version of the SF CLI plugin that lists it as a `-u` option.
 
 This will yield all necessary files to get started:
 ```
