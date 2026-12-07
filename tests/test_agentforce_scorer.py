@@ -37,6 +37,10 @@ from datacustomcode.function_utils import (
 from datacustomcode.scan import write_sdk_config
 from datacustomcode.template import function_template_dir
 
+TEMPLATE_TEST_JSON = os.path.join(
+    function_template_dir, "agentforce_scorer", "payload", "tests", "test.json"
+)
+
 SAMPLE_REQUEST = {
     "python_scorer_input": {
         "sessionState": {
@@ -161,6 +165,9 @@ def test_init_scaffolds_agentforce_scorer_template():
             ],
         )
         assert result.exit_code == 0, result.output
+        # The template ships its own sample, so none is generated
+        assert "Sample test file at" in result.output
+        assert "Generated test file at" not in result.output
 
         entrypoint = os.path.join("proj", "payload", "entrypoint.py")
         with open(entrypoint) as f:
@@ -170,8 +177,8 @@ def test_init_scaffolds_agentforce_scorer_template():
         assert infer_use_in_feature(entrypoint) == "AgentforceScorer"
 
         test_json = os.path.join("proj", "payload", "tests", "test.json")
-        with open(test_json) as f:
-            AgentforceScorerV1Request(**json.load(f))
+        with open(test_json) as f, open(TEMPLATE_TEST_JSON) as template:
+            assert f.read() == template.read()
 
 
 def test_init_rejects_unknown_function_feature():
@@ -190,14 +197,33 @@ def test_template_entrypoint_runs(tmp_path):
         function_template_dir, "agentforce_scorer", "payload", "entrypoint.py"
     )
     module = load_function_module(entrypoint, "scorer_entrypoint")
+    runtime = Runtime()
     result = get_function_callable(module)(
-        AgentforceScorerV1Request(**SAMPLE_REQUEST), Runtime()
+        AgentforceScorerV1Request(**SAMPLE_REQUEST), runtime
     )
     assert isinstance(result, AgentforceScorerV1Response)
-    assert result.outputs[0].label == "user_turns"
+    assert result.outputs[0].label == "message_count"
     assert result.outputs[0].value == "1"
     assert result.outputs[0].isPassed is True
+    assert result.outputs[0].explanation == "1 customer messages + 0 agent messages"
 
+    # The shipped sample is in Core's format (upper-case roles)
+    with open(TEMPLATE_TEST_JSON) as f:
+        sample = AgentforceScorerV1Request(**json.load(f))
+    result = get_function_callable(module)(sample, runtime)
+    assert result.outputs[0].value == "4"
+    assert result.outputs[0].isPassed is True
+    assert result.outputs[0].explanation == "2 customer messages + 2 agent messages"
+
+    # Roles other than user/agent are reported separately
+    sample.python_scorer_input.runs[0].messages[0].actorRole = "SYSTEM"
+    result = get_function_callable(module)(sample, runtime)
+    assert result.outputs[0].value == "4"
+    assert result.outputs[0].explanation == (
+        "1 customer messages + 2 agent messages + 1 other messages"
+    )
+
+    # Fallback when a template ships no sample
     output = tmp_path / "test.json"
     generate_test_json(entrypoint, str(output))
     AgentforceScorerV1Request(**json.loads(output.read_text()))

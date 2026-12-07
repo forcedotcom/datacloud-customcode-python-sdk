@@ -31,16 +31,23 @@ def function(
     )
 
     # Replace with your scoring logic. Core sends roles upper-case ("USER").
-    user_turns = sum(
-        1 for message in messages if message.actorRole.casefold() == "user"
+    roles = [message.actorRole.casefold() for message in messages]
+    customer_messages = roles.count("user")
+    agent_messages = roles.count("agent")
+    explanation = (
+        f"{customer_messages} customer messages + {agent_messages} agent messages"
     )
+    other_messages = len(messages) - customer_messages - agent_messages
+    if other_messages:
+        explanation += f" + {other_messages} other messages"
+
     return AgentforceScorerV1Response(
         outputs=[
             AgentforceScorerV1Output(
-                label="user_turns",
-                value=str(user_turns),
-                isPassed=user_turns > 0,
-                explanation=f"{user_turns} user message(s) in the session",
+                label="message_count",
+                value=str(len(messages)),
+                isPassed=len(messages) > 0,
+                explanation=explanation,
             )
         ]
     )
