@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 8.0.0
+
 ### Breaking Changes
 
 - **`StreamingClient.write_dlo_deltas` and `write_dmo_deltas` require a `dedup_order` keyword argument.**
