@@ -24,6 +24,15 @@
 
 - **`datacustomcode.io.dedup_order`** – `SOURCE_RECORD_BY_LATEST_COMMIT_VERSION`, `SOURCE_RECORD_UPSERT_OVER_DELETE` and `SOURCE_RECORD_STANDARD` entries to start a `dedup_order` from.
 - **`datacustomcode.io.cdf`** – `CHANGE_TYPE` column constant and `ChangeType` enum (`INSERT`, `UPDATE_PREIMAGE`, `UPDATE_POSTIMAGE`, `DELETE`).
+- **`AgentforceScorer` function feature.** A function that scores a single Agentforce session.
+  - `datacustomcode.function.feature_types.agentforce_scorer` defines `AgentforceScorerV1Request` and `AgentforceScorerV1Response`. The request's `python_scorer_input` carries the session tracing detail view (`sessionState`, `actors`, `metrics`, and `runs` with their `messages` and `agentLoop.steps`). The response returns `outputs` (`label`, `value`, `isPassed`, `explanation`) plus a response-level `explanation` that applies to outputs without their own.
+  - `init --code-type function --use-in-feature AgentforceScorer` scaffolds a sample scorer and a sample `tests/test.json` in Core's payload format.
+  - `deploy` detects the feature from the function signature and sends it in `invokeOptions`. The older `functionInvokeOptions` field is still used for `SearchIndexChunking`.
+
+### Changed
+
+- **`init` rejects an unknown function `--use-in-feature`** instead of silently using the `SearchIndexChunking` template.
+- **Function projects only get their own feature's files.** The chunking helper `payload/utility.py` and the `example/chunking_*` packages moved into the `SearchIndexChunking` template, so other features no longer receive them. `SearchIndexChunking` projects are unchanged.
 
 ## 7.1.0
 

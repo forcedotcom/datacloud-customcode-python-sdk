@@ -6,7 +6,19 @@ import tempfile
 
 import pytest
 
-from datacustomcode.template import copy_script_template, script_template_dir
+from datacustomcode.constants import FEATURE_TEMPLATE_MAPPING
+from datacustomcode.template import (
+    copy_function_template,
+    copy_script_template,
+    function_template_dir,
+    script_template_dir,
+)
+
+# Module each feature's request/response types live in
+FEATURE_TYPES_MODULE = {
+    "SearchIndexChunking": "feature_types.chunking",
+    "AgentforceScorer": "feature_types.agentforce_scorer",
+}
 
 
 class TestTemplate:
@@ -139,3 +151,74 @@ class TestTemplate:
         """
         copy_script_template(temp_dir)
         assert not os.path.exists(os.path.join(temp_dir, "config.yaml"))
+
+
+def _project_files(root):
+    """Relative paths of every file in a scaffolded project."""
+    return {
+        os.path.relpath(os.path.join(dirpath, name), root)
+        for dirpath, dirnames, filenames in os.walk(root)
+        if "__pycache__" not in dirpath
+        for name in filenames
+    }
+
+
+class TestFunctionTemplate:
+    def test_base_template_has_no_feature_files(self):
+        """Feature-specific files (payload, examples) live in the feature dir.
+
+        Everything outside a feature dir is copied into every function
+        project, so it must not belong to any one feature.
+        """
+        base_entries = set(os.listdir(function_template_dir)) - set(
+            FEATURE_TEMPLATE_MAPPING.values()
+        )
+        assert "payload" not in base_entries
+        assert "example" not in base_entries
+
+    def test_every_feature_has_a_types_module(self):
+        assert set(FEATURE_TYPES_MODULE) == set(FEATURE_TEMPLATE_MAPPING)
+
+    @pytest.mark.parametrize("feature", sorted(FEATURE_TEMPLATE_MAPPING))
+    def test_project_has_no_other_feature_files(self, tmp_path, feature):
+        copy_function_template(str(tmp_path), feature)
+        files = _project_files(tmp_path)
+
+        assert os.path.join("payload", "entrypoint.py") in files
+        assert os.path.join("payload", "tests", "test.json") in files
+        # No other feature's template dir is copied in
+        for template in FEATURE_TEMPLATE_MAPPING.values():
+            assert not (tmp_path / template).exists()
+        # No file references another feature's types
+        other_modules = [
+            module for name, module in FEATURE_TYPES_MODULE.items() if name != feature
+        ]
+        for relpath in files:
+            content = (tmp_path / relpath).read_text(errors="ignore")
+            for module in other_modules:
+                assert module not in content, f"{relpath} references {module}"
+
+    def test_scorer_project_files(self, tmp_path):
+        copy_function_template(str(tmp_path), "AgentforceScorer")
+        files = _project_files(tmp_path)
+
+        assert not (tmp_path / "example").exists()
+        assert not (tmp_path / "payload" / "utility.py").exists()
+        assert {f for f in files if f.startswith("payload" + os.sep)} == {
+            os.path.join("payload", "config.json"),
+            os.path.join("payload", "entrypoint.py"),
+            os.path.join("payload", "tests", "test.json"),
+        }
+
+    def test_chunking_project_keeps_its_files(self, tmp_path):
+        """Moving chunking files into the chunking dir doesn't change its output."""
+        copy_function_template(str(tmp_path), "SearchIndexChunking")
+
+        assert (tmp_path / "payload" / "utility.py").is_file()
+        for example in (
+            "chunking_with_external_callout",
+            "chunking_with_llm",
+            "chunking_with_prediction",
+        ):
+            assert (tmp_path / "example" / example / "entrypoint.py").is_file()
+            assert (tmp_path / "example" / example / "tests" / "test.json").is_file()
