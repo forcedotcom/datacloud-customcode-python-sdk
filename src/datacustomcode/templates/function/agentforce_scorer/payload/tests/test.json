@@ -1,0 +1,83 @@
+{
+  "python_scorer_input": {
+    "sessionState": {
+      "sessionId": "01a00000-0000-7000-8000-000000000001",
+      "startTimestamp": "2026-12-01T10:00:00.000+0000",
+      "channel": "Messaging"
+    },
+    "actors": [
+      {
+        "id": "16jxx0000000001AAA",
+        "participantObject": "GenAiPlannerDefinition",
+        "role": "AGENT",
+        "agentApiName": "Service_Agent",
+        "agentVersion": "v1",
+        "agentType": "EinsteinServiceAgent",
+        "agentTemplate": "NOT_SET"
+      },
+      {
+        "id": "005xx0000000001AAA",
+        "participantObject": "User",
+        "role": "USER"
+      }
+    ],
+    "metrics": {
+      "durationMs": 65000,
+      "turns": 2
+    },
+    "runs": [
+      {
+        "runId": "01a00000-0000-7000-8000-000000000002",
+        "topicName": "Order_Status",
+        "startTimestamp": "2026-12-01T10:00:01.000+0000",
+        "endTimestamp": "2026-12-01T10:01:05.000+0000",
+        "durationMs": 64000,
+        "messages": [
+          {
+            "message": "Where is my order 1001?",
+            "timestamp": "2026-12-01T10:00:01.000+0000",
+            "actorRole": "USER",
+            "actorId": "005xx0000000001AAA",
+            "type": "Input"
+          },
+          {
+            "message": "Order 1001 shipped yesterday.",
+            "timestamp": "2026-12-01T10:00:04.000+0000",
+            "actorRole": "AGENT",
+            "actorId": "16jxx0000000001AAA",
+            "type": "Output"
+          },
+          {
+            "message": "Thanks, that's all.",
+            "timestamp": "2026-12-01T10:01:00.000+0000",
+            "actorRole": "USER",
+            "actorId": "005xx0000000001AAA",
+            "type": "Input"
+          },
+          {
+            "message": "Glad I could help!",
+            "timestamp": "2026-12-01T10:01:05.000+0000",
+            "actorRole": "AGENT",
+            "actorId": "16jxx0000000001AAA",
+            "type": "Output"
+          }
+        ],
+        "agentLoop": {
+          "steps": [
+            {
+              "stepId": "01a00000-0000-7000-8000-000000000003",
+              "type": "ACTION_STEP",
+              "name": "GetOrderStatus",
+              "startTimestamp": "2026-12-01T10:00:02.000+0000",
+              "endTimestamp": "2026-12-01T10:00:03.500+0000",
+              "durationMs": "1500",
+              "input": "{\"orderId\": \"1001\"}",
+              "output": "{\"status\": \"Shipped\"}",
+              "attributes": "{}"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

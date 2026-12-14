@@ -7,6 +7,10 @@ def test_describe_supported_signatures(tmp_path):
         "SearchIndexChunkingV1Request/SearchIndexChunkingV1Response "
         "for use_in_feature: SearchIndexChunking"
     )
+    scorer_pair = (
+        "AgentforceScorerV1Request/AgentforceScorerV1Response "
+        "for use_in_feature: AgentforceScorer"
+    )
 
     def describe(request_type, response_type):
         entrypoint.write_text(
@@ -18,6 +22,12 @@ def test_describe_supported_signatures(tmp_path):
     # A recognised request or response narrows the hint to its own feature
     assert describe("SearchIndexChunkingV1Request", "dict") == chunk_pair
     assert describe("dict", "SearchIndexChunkingV1Response") == chunk_pair
+    assert describe("AgentforceScorerV1Request", "dict") == scorer_pair
+    assert describe("dict", "AgentforceScorerV1Response") == scorer_pair
+    # Types from two different features match neither, so list every pair
+    assert (
+        describe("SearchIndexChunkingV1Request", "AgentforceScorerV1Response")
+        == f"{chunk_pair} or {scorer_pair}"
+    )
     # Unrecognised types fall back to listing every supported pair
-    fallback = describe("dict", "dict")
-    assert fallback == chunk_pair
+    assert describe("dict", "dict") == f"{chunk_pair} or {scorer_pair}"
