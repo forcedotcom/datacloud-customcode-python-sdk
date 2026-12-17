@@ -271,7 +271,7 @@ def test_deploy_sends_chunking_via_invoke_options(
 
         assert result.exit_code == 0, result.output
         metadata = mock_deploy_full.call_args[0][1]
-        assert metadata.invokeOptions == ["UnstructuredChunking"]
+        assert metadata.invokeOptions == ["SearchIndexChunking"]
         assert metadata.functionInvokeOptions is None
 
 

@@ -31,7 +31,7 @@
 
 ### Changed
 
-- **`deploy` sends `SearchIndexChunking` functions in `invokeOptions`** (as `UnstructuredChunking`) instead of the legacy `functionInvokeOptions` field, so every function feature now deploys through the v67.0 path.
+- **`deploy` sends `SearchIndexChunking` functions in `invokeOptions`** instead of the legacy `functionInvokeOptions` field, so every function feature now deploys through the v67.0 path.
 - **`init` rejects an unknown function `--use-in-feature`** instead of silently using the `SearchIndexChunking` template.
 
 ## 7.1.0

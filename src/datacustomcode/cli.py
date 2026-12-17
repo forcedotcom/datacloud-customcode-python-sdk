@@ -210,7 +210,6 @@ def deploy(
     sf_cli_org: Optional[str],
     use_in_feature: Optional[str],
 ):
-    from datacustomcode.constants import USE_IN_FEATURE_MAPPING_FOR_CONNECT_API
     from datacustomcode.deploy import (
         COMPUTE_TYPES,
         CodeExtensionMetadata,
@@ -260,10 +259,7 @@ def deploy(
             )
             raise click.Abort()
 
-        mapped_feature = USE_IN_FEATURE_MAPPING_FOR_CONNECT_API.get(
-            use_in_feature, use_in_feature
-        )
-        metadata.invokeOptions = [mapped_feature]
+        metadata.invokeOptions = [use_in_feature]
 
     try:
         if sf_cli_org:
