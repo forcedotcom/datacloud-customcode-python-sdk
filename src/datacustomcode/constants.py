@@ -37,16 +37,10 @@ FEATURE_TEMPLATE_MAPPING = {
 # Default function feature
 FUNCTION_USE_IN_FEATURE_DEFAULT = "SearchIndexChunking"
 
-# Feature name to Connect API name mapping (legacy functionInvokeOptions field)
+# Feature name to Connect API invokeOptions value (when it differs)
 USE_IN_FEATURE_MAPPING_FOR_CONNECT_API = {
     "SearchIndexChunking": "UnstructuredChunking",
 }
-
-# Function features sent via invokeOptions (v67.0) instead of the legacy
-# functionInvokeOptions field
-FUNCTION_INVOKE_OPTIONS_FEATURES = [
-    "AgentforceScorer",
-]
 
 # Script (data transform) invoke options
 SCRIPT_USE_IN_FEATURE_BATCH = "BatchTransform"
