@@ -23,10 +23,7 @@ session. The response follows the open-ended scorer result contract
 Field names mirror the wire format (camelCase), so they are not renamed.
 """
 
-from typing import (
-    List,
-    Optional,
-)
+from typing import List, Optional
 
 from pydantic import (
     BaseModel,
