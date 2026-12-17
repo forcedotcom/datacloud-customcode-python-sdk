@@ -255,7 +255,7 @@ def test_deploy_sends_agentforce_scorer_via_invoke_options(
 @patch("datacustomcode.deploy.infer_use_in_feature")
 @patch("datacustomcode.deploy.deploy_full")
 @patch("datacustomcode.token_provider.CredentialsTokenProvider")
-def test_deploy_keeps_chunking_on_legacy_field(
+def test_deploy_sends_chunking_via_invoke_options(
     mock_token_provider, mock_deploy_full, mock_infer_feature
 ):
     mock_token_provider.return_value.get_token.return_value = AccessTokenResponse(
@@ -271,8 +271,8 @@ def test_deploy_keeps_chunking_on_legacy_field(
 
         assert result.exit_code == 0, result.output
         metadata = mock_deploy_full.call_args[0][1]
-        assert metadata.functionInvokeOptions == ["UnstructuredChunking"]
-        assert metadata.invokeOptions is None
+        assert metadata.invokeOptions == ["SearchIndexChunking"]
+        assert metadata.functionInvokeOptions is None
 
 
 def test_request_custom_text_fields_uncapped():
