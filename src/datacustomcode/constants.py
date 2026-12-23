@@ -32,13 +32,23 @@ DEFAULT_CPU_SIZE = "CPU_2XL"
 FEATURE_TEMPLATE_MAPPING = {
     "SearchIndexChunking": "chunking",
     "KnowledgeHarmonizationPostProcessing": "knowledge_harmonization_post_processing",
+    "AgentforceScorer": "agentforce_scorer",
 }
 
-# Feature name to Connect API name mapping
+# Default function feature
+FUNCTION_USE_IN_FEATURE_DEFAULT = "SearchIndexChunking"
+
+# Feature name to Connect API name mapping (legacy functionInvokeOptions field)
 USE_IN_FEATURE_MAPPING_FOR_CONNECT_API = {
     "SearchIndexChunking": "UnstructuredChunking",
-    "KnowledgeHarmonizationPostProcessing": "KnowledgeHarmonizationPostProcessing",
 }
+
+# Function features sent via invokeOptions (v67.0) instead of the legacy
+# functionInvokeOptions field
+FUNCTION_INVOKE_OPTIONS_FEATURES = [
+    "KnowledgeHarmonizationPostProcessing",
+    "AgentforceScorer",
+]
 
 # Script (data transform) invoke options
 SCRIPT_USE_IN_FEATURE_BATCH = "BatchTransform"
@@ -57,4 +67,5 @@ REQUEST_TYPE_TO_FEATURE = {
         "KnowledgeHarmonizationPostProcessingV1Request",
         "KnowledgeHarmonizationPostProcessingV1Response",
     ): "KnowledgeHarmonizationPostProcessing",
+    ("AgentforceScorerV1Request", "AgentforceScorerV1Response"): "AgentforceScorer",
 }
