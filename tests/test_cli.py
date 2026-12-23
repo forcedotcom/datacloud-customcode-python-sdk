@@ -223,6 +223,33 @@ class TestDeploy:
 
             assert result.exit_code == 0
             mock_deploy_full.assert_called_once()
+            metadata = mock_deploy_full.call_args[0][1]
+            assert metadata.functionInvokeOptions == ["UnstructuredChunking"]
+            assert metadata.invokeOptions is None
+
+    @patch("datacustomcode.deploy.infer_use_in_feature")
+    @patch("datacustomcode.deploy.deploy_full")
+    @patch("datacustomcode.token_provider.CredentialsTokenProvider")
+    def test_deploy_command_knowledge_harmonization_uses_invoke_options(
+        self, mock_token_provider, mock_deploy_full, mock_infer_feature
+    ):
+        """Knowledge Harmonization is not a legacy functionInvokeOptions value."""
+        mock_provider_instance = mock_token_provider.return_value
+        mock_provider_instance.get_token.return_value = AccessTokenResponse(
+            access_token="test_token", instance_url="https://instance.example.com"
+        )
+        mock_infer_feature.return_value = "KnowledgeHarmonizationPostProcessing"
+
+        runner = CliRunner()
+        with runner.isolated_filesystem():
+            os.makedirs("payload", exist_ok=True)
+            write_sdk_config(".", {"type": "function"})
+            result = runner.invoke(deploy, ["--name", "test-job"])
+
+            assert result.exit_code == 0
+            metadata = mock_deploy_full.call_args[0][1]
+            assert metadata.invokeOptions == ["KnowledgeHarmonizationPostProcessing"]
+            assert metadata.functionInvokeOptions is None
 
     @patch("datacustomcode.token_provider.CredentialsTokenProvider")
     def test_deploy_command_credentials_error(self, mock_token_provider):

@@ -260,11 +260,18 @@ def deploy(
             )
             raise click.Abort()
 
-        # Map feature names to Connect API names
+        # Map feature names to Connect API names. SearchIndexChunking is the
+        # only function type the deprecated functionInvokeOptions field accepts
+        # (wire value UnstructuredChunking). Every other function type, including
+        # KnowledgeHarmonizationPostProcessing, has to go in invokeOptions, which
+        # create_deployment sends on API v67.0. The UI does the same split.
         mapped_feature = USE_IN_FEATURE_MAPPING_FOR_CONNECT_API.get(
             use_in_feature, use_in_feature
         )
-        metadata.functionInvokeOptions = [mapped_feature]
+        if mapped_feature == "UnstructuredChunking":
+            metadata.functionInvokeOptions = [mapped_feature]
+        else:
+            metadata.invokeOptions = [mapped_feature]
 
     try:
         if sf_cli_org:
