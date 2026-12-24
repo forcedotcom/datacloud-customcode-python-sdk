@@ -297,7 +297,7 @@ def deploy(
     help=(
         "Invoke option for this package. For scripts: 'BatchTransform' "
         "(default) or 'StreamingTransform'. For functions: 'SearchIndexChunking' "
-        "(default) or 'AgentforceScorer'."
+        "(default), 'KnowledgeHarmonizationPostProcessing', or 'AgentforceScorer'."
     ),
 )
 def init(directory: str, code_type: str, use_in_feature: Optional[str]):
