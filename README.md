@@ -42,6 +42,7 @@ To create a package of type function, use `sf data-code-extension function init`
 | Feature | Request / Response types | Module |
 | --- | --- | --- |
 | `SearchIndexChunking` | `SearchIndexChunkingV1Request` / `SearchIndexChunkingV1Response` | `datacustomcode.function.feature_types.chunking` |
+| `KnowledgeHarmonizationPostProcessing` | `KnowledgeHarmonizationPostProcessingV1Request` / `KnowledgeHarmonizationPostProcessingV1Response` | `datacustomcode.function.feature_types.knowledge_harmonization_post_processing` |
 | `AgentforceScorer` | `AgentforceScorerV1Request` / `AgentforceScorerV1Response` | `datacustomcode.function.feature_types.agentforce_scorer` |
 
 ```zsh
