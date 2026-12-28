@@ -29,9 +29,7 @@ def test_describe_supported_signatures(tmp_path):
     assert describe("SearchIndexChunkingV1Request", "dict") == chunk_pair
     assert describe("dict", "SearchIndexChunkingV1Response") == chunk_pair
     assert describe("KnowledgeHarmonizationPostProcessingV1Request", "dict") == kh_pair
-    assert (
-        describe("dict", "KnowledgeHarmonizationPostProcessingV1Response") == kh_pair
-    )
+    assert describe("dict", "KnowledgeHarmonizationPostProcessingV1Response") == kh_pair
     assert describe("AgentforceScorerV1Request", "dict") == scorer_pair
     assert describe("dict", "AgentforceScorerV1Response") == scorer_pair
     # Types from two different features match neither, so list every pair
