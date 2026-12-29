@@ -1,7 +1,7 @@
 import logging
 
 from datacustomcode.function import Runtime
-from datacustomcode.function.feature_types.knowledge_harmonization_post_processing import (
+from datacustomcode.function.feature_types.knowledge_harmonization_post_processing import (  # noqa: E501
     KnowledgeHarmonizationPostProcessingV1Output,
     KnowledgeHarmonizationPostProcessingV1Request,
     KnowledgeHarmonizationPostProcessingV1Response,

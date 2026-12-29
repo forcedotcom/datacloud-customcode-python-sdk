@@ -18,11 +18,12 @@ POST /services/data/v66.0/ssot/query-sql
     Returns fake rows with the columns expected by the default script template
     (Account_std__dll: description__c, sfdcorganizationid__c, kq_id__c).
 
-POST /services/data/v63.0/ssot/data-custom-code
-    Called by deploy_full() → create_deployment().
+POST /services/data/v*/ssot/data-custom-code
+    Called by deploy_full() → create_deployment().  Any API version is accepted
+    (v63.0 by default, v67.0 when invokeOptions is set).
     Returns a fake fileUploadUrl pointing back at this server.
 
-GET  /services/data/v63.0/ssot/data-custom-code/*
+GET  /services/data/v*/ssot/data-custom-code/*
     Called by deploy_full() → wait_for_deployment() → get_deployments().
     Returns deploymentStatus=Deployed immediately so the poll loop exits.
 
@@ -58,6 +59,7 @@ from __future__ import annotations
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
+import re
 import ssl
 import sys
 
@@ -99,7 +101,9 @@ _QUERY_RESPONSE = {
     ],
 }
 
-_DATA_CUSTOM_CODE_PATH = "/services/data/v63.0/ssot/data-custom-code"
+_DATA_CUSTOM_CODE_RE = re.compile(
+    r"^/services/data/v\d+\.\d+/ssot/data-custom-code(/.*)?$"
+)
 _DATA_TRANSFORMS_PATH = "/services/data/v63.0/ssot/data-transforms"
 
 
@@ -128,7 +132,7 @@ class MockSFHandler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/services/oauth2/userinfo":
             self._send_json(_USERINFO)
-        elif path.startswith(_DATA_CUSTOM_CODE_PATH + "/"):
+        elif (m := _DATA_CUSTOM_CODE_RE.match(path)) and m.group(1):
             # Deployment status poll — report Deployed immediately
             self._send_json({"deploymentStatus": "Deployed"})
         else:
@@ -144,7 +148,7 @@ class MockSFHandler(BaseHTTPRequestHandler):
         elif path.endswith("/ssot/query-sql"):
             # Data Cloud query (run command)
             self._send_json(_QUERY_RESPONSE)
-        elif path == _DATA_CUSTOM_CODE_PATH:
+        elif (m := _DATA_CUSTOM_CODE_RE.match(path)) and not m.group(1):
             # create_deployment() — return a presigned upload URL
             self._send_json(
                 {

@@ -210,10 +210,6 @@ def deploy(
     sf_cli_org: Optional[str],
     use_in_feature: Optional[str],
 ):
-    from datacustomcode.constants import (
-        FUNCTION_INVOKE_OPTIONS_FEATURES,
-        USE_IN_FEATURE_MAPPING_FOR_CONNECT_API,
-    )
     from datacustomcode.deploy import (
         COMPUTE_TYPES,
         CodeExtensionMetadata,
@@ -263,15 +259,7 @@ def deploy(
             )
             raise click.Abort()
 
-        if use_in_feature in FUNCTION_INVOKE_OPTIONS_FEATURES:
-            # Newer function features only bind through invokeOptions (v67.0)
-            metadata.invokeOptions = [use_in_feature]
-        else:
-            # Map feature names to Connect API names (legacy field)
-            mapped_feature = USE_IN_FEATURE_MAPPING_FOR_CONNECT_API.get(
-                use_in_feature, use_in_feature
-            )
-            metadata.functionInvokeOptions = [mapped_feature]
+        metadata.invokeOptions = [use_in_feature]
 
     try:
         if sf_cli_org:

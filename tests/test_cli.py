@@ -224,8 +224,8 @@ class TestDeploy:
             assert result.exit_code == 0
             mock_deploy_full.assert_called_once()
             metadata = mock_deploy_full.call_args[0][1]
-            assert metadata.functionInvokeOptions == ["UnstructuredChunking"]
-            assert metadata.invokeOptions is None
+            assert metadata.invokeOptions == ["SearchIndexChunking"]
+            assert metadata.functionInvokeOptions is None
 
     @patch("datacustomcode.deploy.infer_use_in_feature")
     @patch("datacustomcode.deploy.deploy_full")
